@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I'm in — 讀書會平台</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>I'm in</h1>
+  <div id="whoami" hidden>
+    <span id="who-name"></span>
+    <span id="who-role" class="badge"></span>
+    <button id="logout-btn" class="secondary">登出</button>
+  </div>
+</header>
+
+<!-- ============================== 登入／註冊 -->
+<main id="auth-view">
+  <section class="card narrow">
+    <h2>登入</h2>
+    <form id="login-form">
+      <label>User ID <input name="user_id" required inputmode="numeric"></label>
+      <label>密碼 <input name="password" type="password" required></label>
+      <button>登入</button>
+    </form>
+  </section>
+  <section class="card narrow">
+    <h2>註冊</h2>
+    <form id="signup-form">
+      <label>使用者名稱 <input name="user_name" required maxlength="50"></label>
+      <label>電子郵件 <input name="email" type="email" required maxlength="50"></label>
+      <label>密碼 <input name="password" type="password" required maxlength="15"></label>
+      <button>建立帳號</button>
+    </form>
+  </section>
+</main>
+
+<!-- ============================== 主畫面 -->
+<main id="app-view" hidden>
+  <nav id="tabs">
+    <button data-tab="events" class="active">讀書會列表</button>
+    <button data-tab="create">發起讀書會</button>
+    <button data-tab="history">我的讀書會</button>
+    <button data-tab="courses">查詢課程</button>
+    <button data-tab="reservations">教室借用狀況</button>
+    <button data-tab="profile">個人資料</button>
+    <span class="admin-only nav-sep">管理：</span>
+    <button data-tab="admin-courses" class="admin-only">課程</button>
+    <button data-tab="admin-classrooms" class="admin-only">教室</button>
+    <button data-tab="admin-users" class="admin-only">使用者</button>
+    <button data-tab="admin-events" class="admin-only">讀書會</button>
+  </nav>
+
+  <!-- 可加入的讀書會 -->
+  <section id="tab-events" class="tab card">
+    <h2>可加入的讀書會</h2>
+    <form id="events-form" class="row">
+      <input name="course" placeholder="課程名稱（可留空）">
+      <button>搜尋</button>
+    </form>
+    <div id="events-table"></div>
+    <div class="pager">
+      <button id="events-prev" class="secondary">← 上一頁</button>
+      <span id="events-page"></span>
+      <button id="events-next" class="secondary">下一頁 →</button>
+    </div>
+  </section>
+
+  <!-- 發起讀書會 -->
+  <section id="tab-create" class="tab card" hidden>
+    <h2>發起讀書會</h2>
+    <form id="create-course-form" class="row">
+      <input name="name" placeholder="1. 先用課程名稱搜尋課程" required>
+      <button class="secondary">搜尋課程</button>
+    </form>
+    <form id="create-form">
+      <label>課程 <select name="course_id" required></select></label>
+      <div class="row">
+        <label>建築物 <select id="create-building"></select></label>
+        <label>教室 <select name="classroom_id" required></select></label>
+      </div>
+      <div class="row">
+        <label>日期 <input name="event_date" type="date" required></label>
+        <label>開始節次 <select name="start_period"></select></label>
+        <label>時間長度（節） <select name="duration">
+          <option>1</option><option>2</option><option>3</option></select></label>
+        <label>人數上限 <input name="user_max" type="number" min="2" value="5" required></label>
+      </div>
+      <div id="period-grid" class="period-grid"></div>
+      <label>讀書會說明 <input name="content" maxlength="100" placeholder="例如：準備期中考"></label>
+      <button>發起讀書會</button>
+    </form>
+  </section>
+
+  <!-- 我的讀書會 -->
+  <section id="tab-history" class="tab card" hidden>
+    <h2>我發起的讀書會</h2>
+    <div id="held-table"></div>
+    <h2>我參加的讀書會</h2>
+    <div id="joined-table"></div>
+  </section>
+
+  <!-- 查詢課程 -->
+  <section id="tab-courses" class="tab card" hidden>
+    <h2>查詢課程</h2>
+    <form id="courses-form" class="row">
+      <input name="name" placeholder="課程名稱">
+      <input name="instructor" placeholder="授課教師">
+      <button>搜尋</button>
+    </form>
+    <div id="courses-table"></div>
+  </section>
+
+  <!-- 教室借用狀況 -->
+  <section id="tab-reservations" class="tab card" hidden>
+    <h2>查詢某天的教室借用狀況</h2>
+    <form id="reservations-form" class="row">
+      <input name="date" type="date" required>
+      <select name="building" id="reservations-building"></select>
+      <button>查詢</button>
+    </form>
+    <div id="reservations-table"></div>
+  </section>
+
+  <!-- 個人資料 -->
+  <section id="tab-profile" class="tab card" hidden>
+    <h2>個人資料</h2>
+    <div id="profile-info" class="muted"></div>
+    <form id="profile-form">
+      <label>新的使用者名稱 <input name="user_name" maxlength="50"></label>
+      <label>新的電子郵件 <input name="email" type="email" maxlength="50"></label>
+      <label>新的密碼 <input name="password" type="password" maxlength="15"></label>
+      <button>儲存變更</button>
+    </form>
+  </section>
+
+  <!-- 管理：課程 -->
+  <section id="tab-admin-courses" class="tab card" hidden>
+    <h2>課程管理</h2>
+    <form id="admin-courses-form" class="row">
+      <input name="name" placeholder="課程名稱">
+      <input name="instructor" placeholder="授課教師">
+      <button>搜尋</button>
+    </form>
+    <div id="admin-courses-table"></div>
+    <h3>新增課程</h3>
+    <form id="add-course-form" class="row">
+      <input name="course_name" placeholder="課程名稱" required>
+      <input name="instructor_name" placeholder="授課教師" required>
+      <input name="department_name" placeholder="開課系所（可留空）">
+      <input name="lecture_time" placeholder="上課時間，例如 二2,3,4" required>
+      <button>新增</button>
+    </form>
+    <h3>批次匯入課程（CSV，全部成功才會寫入）</h3>
+    <form id="upload-form" class="row">
+      <input name="file" type="file" accept=".csv" required>
+      <button>上傳</button>
+    </form>
+    <p class="muted">欄位：課程名稱、授課教師、授課對象、時間（UTF-8 或 Big5 編碼）。只要有任何一列不合法，整個檔案都不會匯入。</p>
+  </section>
+
+  <!-- 管理：教室 -->
+  <section id="tab-admin-classrooms" class="tab card" hidden>
+    <h2>教室管理</h2>
+    <form id="admin-classrooms-form" class="row">
+      <select name="building" id="admin-building"></select>
+      <input name="q" placeholder="教室名稱">
+      <button>搜尋</button>
+    </form>
+    <div id="admin-classrooms-table"></div>
+    <h3>新增教室</h3>
+    <form id="add-classroom-form" class="row">
+      <input name="building_name" placeholder="建築物" required>
+      <input name="room_name" placeholder="教室名稱" required>
+      <input name="floor_number" type="number" placeholder="樓層">
+      <input name="capacity_size" type="number" min="1" placeholder="容納人數" required>
+      <button>新增</button>
+    </form>
+  </section>
+
+  <!-- 管理：使用者 -->
+  <section id="tab-admin-users" class="tab card" hidden>
+    <h2>查詢使用者</h2>
+    <form id="admin-user-form" class="row">
+      <input name="user_id" placeholder="User ID" required inputmode="numeric">
+      <button>查詢</button>
+    </form>
+    <div id="admin-user-result"></div>
+  </section>
+
+  <!-- 管理：讀書會 -->
+  <section id="tab-admin-events" class="tab card" hidden>
+    <h2>查詢讀書會（所有狀態）</h2>
+    <form id="admin-events-form" class="row">
+      <input name="course" placeholder="課程名稱" required>
+      <button>搜尋</button>
+    </form>
+    <div id="admin-events-table"></div>
+  </section>
+</main>
+
+<!-- 讀書會詳細資訊 -->
+<dialog id="event-dialog">
+  <div id="event-detail"></div>
+  <div class="row end">
+    <button id="dialog-join">加入</button>
+    <button id="dialog-leave" class="danger">退出</button>
+    <button id="dialog-close" class="secondary">關閉</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

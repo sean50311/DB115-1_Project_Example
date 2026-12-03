@@ -1,0 +1,116 @@
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --text: #1d2330;
+  --muted: #6b7280;
+  --border: #dde1e7;
+  --accent: #2563eb;
+  --accent-text: #ffffff;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --booked: #fca5a5;
+  --picked: #93c5fd;
+  --free: #e5e7eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151b; --card: #1b2029; --text: #e5e7eb; --muted: #9ca3af;
+    --border: #2d3440; --accent: #3b82f6; --danger: #ef4444; --ok: #22c55e;
+    --booked: #7f1d1d; --picked: #1e40af; --free: #2d3440;
+  }
+}
+
+* { box-sizing: border-box; }
+/* The `hidden` attribute must win over rules like `display: flex` below,
+   otherwise elements hidden from JS (login view, user bar) stay visible. */
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--border);
+}
+header h1 { margin: 0; font-size: 22px; }
+#whoami { display: flex; gap: 10px; align-items: center; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+#auth-view { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 20px; margin-bottom: 16px;
+}
+.narrow { width: 340px; max-width: 100%; }
+h2 { margin: 0 0 12px; font-size: 18px; }
+h3 { margin: 20px 0 8px; font-size: 16px; }
+.muted { color: var(--muted); font-size: 13px; }
+
+label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+input, select {
+  font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; min-width: 0;
+}
+button {
+  font: inherit; cursor: pointer; border: 1px solid var(--accent); border-radius: 6px;
+  padding: 6px 14px; background: var(--accent); color: var(--accent-text);
+}
+button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+button.danger { background: var(--danger); border-color: var(--danger); }
+button.small { padding: 2px 8px; font-size: 13px; }
+button:disabled { opacity: .5; cursor: default; }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
+.row > input { flex: 1 1 160px; }
+.row label { margin-bottom: 0; }
+.end { justify-content: flex-end; }
+
+nav#tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+nav#tabs button { background: transparent; color: var(--text); border-color: var(--border); }
+nav#tabs button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.nav-sep { margin-left: 8px; color: var(--muted); font-size: 13px; }
+body:not(.is-admin) .admin-only { display: none; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; }
+td.wrap { white-space: normal; }
+.empty { color: var(--muted); padding: 8px 0; }
+
+.badge { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); }
+.badge.Ongoing, .badge.Joined, .badge.Active { border-color: var(--ok); color: var(--ok); }
+.badge.Finished, .badge.Left, .badge.Removed { color: var(--muted); }
+
+.pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 10px; }
+
+.period-grid { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 12px; }
+.period-grid span {
+  width: 38px; text-align: center; padding: 4px 0; border-radius: 4px;
+  background: var(--free); font-size: 13px;
+}
+.period-grid span.booked { background: var(--booked); }
+.period-grid span.picked { background: var(--picked); }
+.period-grid span.picked.booked { outline: 2px solid var(--danger); }
+
+dialog {
+  border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+  color: var(--text); width: 520px; max-width: calc(100% - 32px);
+}
+dialog::backdrop { background: rgb(0 0 0 / .4); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 12px; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+
+#toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 8px;
+  opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw;
+}
+#toast.show { opacity: 1; }
+#toast.error { background: var(--danger); color: #fff; }
+
+@media (max-width: 600px) {
+  header { padding: 10px 16px; }
+  main { padding: 12px 16px; }
+}
